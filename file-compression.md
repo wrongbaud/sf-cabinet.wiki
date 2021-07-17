@@ -54,5 +54,6 @@ The first byte sequence 0x5D is something that might stand out to some of you as
    -9   5d 00 00 00 02
 ``` 
 
+According to the specification information [here](https://github.com/jljusten/LZMA-SDK/blob/master/DOC/lzma-specification.txt) the next 4 bytes after that sequence are _suppose_ to be the uncompressed size. Let's see what happens if we change the header of the binary to include the uncompressed size and try to extract it with 7zip
 
 
