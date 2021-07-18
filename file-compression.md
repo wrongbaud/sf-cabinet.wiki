@@ -56,4 +56,43 @@ The first byte sequence 0x5D is something that might stand out to some of you as
 
 According to the specification information [here](https://github.com/jljusten/LZMA-SDK/blob/master/DOC/lzma-specification.txt) the next 4 bytes after that sequence are _suppose_ to be the uncompressed size. Let's see what happens if we change the header of the binary to include the uncompressed size and try to extract it with 7zip
 
+When performing the above steps, the data is indeed decoded and look like valid ARM code (see output below) but we will get a decode error from 7z. There may be some interesting information available to us in the documents provided [here](https://epos.lisha.ufsc.br/EPOS+2+User+Guide). For now I am going to move onto a simpler (hopefully) file format. 
+
+## Example File: ```res/bootui/logo.bmp```
+
+If we look at the header for this file we can see the following:
+
+```
+pi@voidstar:~/projects/sf-cabinet/mainfs/rootfs/res/boot_ui $ hexdump -C -n32 logo.bmp
+00000000  41 5a 31 30 38 60 09 00  5d 00 80 00 00 00 21 13  |AZ108`..].....!.|
+00000010  43 04 3e ca 2f 41 e5 d4  a6 b8 ef 08 bd 73 a2 0a  |C.>./A.......s..|
+```
+
+Note that we see the same LZMA-ish 0x5D at the beginning of the header, preceded by ```AZ108``` and another DWORD. 
+
+| Data | Size | Purpose | 
+| ---- | ---- | ------- | 
+| ```41 5a 31 30``` | 4 bytes | Header (?) | 
+| ```38 60 09 00``` | 4 Bytes | Size (?) | 
+| ```5d``` | 1 Byte | LZMA Compression Parameters | 
+| ```00 80 00 00``` | 4 Bytes | LZMA Dict Size | 
+
+This is _somewhat_ similar to the standard LZMA header which contains:
+
+| Data | Size | Purpose | 
+| ---- | ---- | ------- | 
+| ```5d``` | 1 Byte | LZMA Compression Parameters | 
+| ```00 80 00 00``` | 4 Bytes | LZMA Dict Size | 
+| XXX | 8 Bytes | Decompressed Size | 
+
+So if we take the existing header for the ```logo.bmp``` file and modify it to be as such:
+
+```
+5D 00 80 00 00 38 60 09 00 00 00 00 00 00 21 13
+43 04 3E CA 2F 41 E5 D4 A6 B8 EF 08 BD 73 A2 0A
+```
+
+Is properly decompresses to the following!
+
+
 
